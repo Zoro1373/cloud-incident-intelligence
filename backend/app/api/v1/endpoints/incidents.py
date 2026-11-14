@@ -25,6 +25,12 @@ from backend.app.schemas.incident import (
     RootCauseStatus,
     VerificationStatus,
 )
+from backend.app.schemas.intelligence import (
+    ChangeImpactReport,
+    GeneratedRunbookResponse,
+    PostMortemResponse,
+    RootCauseCorrelationResult,
+)
 from backend.app.schemas.memory import HumanConfirmation, IncidentMemoryRecord
 from backend.app.schemas.report import (
     AgentReportSchema,
@@ -35,6 +41,12 @@ from backend.app.schemas.report import (
     ReportStatus,
 )
 from backend.app.services.audit.hash_chain import AuditHashChainService
+from backend.app.services.intelligence import (
+    correlator,
+    impact_analyzer,
+    postmortem_generator,
+    runbook_generator,
+)
 from backend.app.services.memory import (
     FakeHindsightClient,
     HindsightMemoryService,
@@ -537,4 +549,159 @@ async def stop_incident(
         "actions_halted": len(actions),
         "message": f"Emergency stop activated for incident '{incident_id}'. Remediation halted.",
     }
+
+
+@router.get(
+    "/{incident_id}/postmortem",
+    response_model=PostMortemResponse,
+    summary="Generate or retrieve blameless post-mortem report (T-023)",
+    dependencies=[
+        Depends(
+            require_roles(
+                UserRole.VIEWER,
+                UserRole.ENGINEER,
+                UserRole.SECURITY_APPROVER,
+                UserRole.ADMIN,
+            )
+        )
+    ],
+)
+async def get_incident_postmortem(
+    incident_id: str,
+    db: AsyncSession = Depends(get_db_session),
+    current_user: AuthenticatedUser = Depends(
+        require_roles(
+            UserRole.VIEWER,
+            UserRole.ENGINEER,
+            UserRole.SECURITY_APPROVER,
+            UserRole.ADMIN,
+        )
+    ),
+) -> PostMortemResponse:
+    """Generate an automated, audit-backed blameless post-mortem for the incident."""
+    mem_service = await get_app_memory_service()
+    try:
+        return await postmortem_generator.generate_postmortem(
+            session=db,
+            incident_id=incident_id,
+            memory_service=mem_service,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
+@router.get(
+    "/{incident_id}/correlation",
+    response_model=RootCauseCorrelationResult,
+    summary="Retrieve root-cause correlation and causal graph",
+    dependencies=[
+        Depends(
+            require_roles(
+                UserRole.VIEWER,
+                UserRole.ENGINEER,
+                UserRole.SECURITY_APPROVER,
+                UserRole.ADMIN,
+            )
+        )
+    ],
+)
+async def get_incident_correlation(
+    incident_id: str,
+    db: AsyncSession = Depends(get_db_session),
+    current_user: AuthenticatedUser = Depends(
+        require_roles(
+            UserRole.VIEWER,
+            UserRole.ENGINEER,
+            UserRole.SECURITY_APPROVER,
+            UserRole.ADMIN,
+        )
+    ),
+) -> RootCauseCorrelationResult:
+    """Retrieve multi-agent root cause correlation and multi-tier causal chain."""
+    mem_service = await get_app_memory_service()
+    try:
+        return await correlator.correlate_incident(
+            session=db,
+            incident_id=incident_id,
+            memory_service=mem_service,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
+@router.get(
+    "/{incident_id}/runbook",
+    response_model=GeneratedRunbookResponse,
+    summary="Generate intelligent runbook with anti-pattern guards",
+    dependencies=[
+        Depends(
+            require_roles(
+                UserRole.VIEWER,
+                UserRole.ENGINEER,
+                UserRole.SECURITY_APPROVER,
+                UserRole.ADMIN,
+            )
+        )
+    ],
+)
+async def get_incident_runbook(
+    incident_id: str,
+    db: AsyncSession = Depends(get_db_session),
+    current_user: AuthenticatedUser = Depends(
+        require_roles(
+            UserRole.VIEWER,
+            UserRole.ENGINEER,
+            UserRole.SECURITY_APPROVER,
+            UserRole.ADMIN,
+        )
+    ),
+) -> GeneratedRunbookResponse:
+    """Generate structured 5-phase execution runbook for the incident."""
+    mem_service = await get_app_memory_service()
+    try:
+        return await runbook_generator.generate_runbook(
+            session=db,
+            incident_id=incident_id,
+            memory_service=mem_service,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
+@router.get(
+    "/{incident_id}/change-impact",
+    response_model=ChangeImpactReport,
+    summary="Analyze change impact, blast radius, and SLA risks",
+    dependencies=[
+        Depends(
+            require_roles(
+                UserRole.VIEWER,
+                UserRole.ENGINEER,
+                UserRole.SECURITY_APPROVER,
+                UserRole.ADMIN,
+            )
+        )
+    ],
+)
+async def get_incident_change_impact(
+    incident_id: str,
+    db: AsyncSession = Depends(get_db_session),
+    current_user: AuthenticatedUser = Depends(
+        require_roles(
+            UserRole.VIEWER,
+            UserRole.ENGINEER,
+            UserRole.SECURITY_APPROVER,
+            UserRole.ADMIN,
+        )
+    ),
+) -> ChangeImpactReport:
+    """Analyze dependency blast radius and calculate risk profile for the incident."""
+    try:
+        return await impact_analyzer.analyze_impact(
+            session=db,
+            incident_id=incident_id,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
 

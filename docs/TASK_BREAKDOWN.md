@@ -26,7 +26,7 @@ P0 = phase-1 must. Each task's **Definition of Done (DoD)** also requires: tests
 | T-020 | Recovery manager: state export + rollout undo [COMPLETED - Phase 4] | 9 | T-019,T-016 | P0 | Simulated rollback verified |
 | T-021 | Recovery verification engine [COMPLETED - Phase 4] | 11 | T-019 | P0 | `RESOLVED` impossible without pass |
 | T-022 | Emergency stop (per-incident/global) [COMPLETED - Phase 4] | 6 | T-017,T-019 | P0 | Halts running simulated action |
-| T-023 | Post-mortem generator | 10 | T-021 | P1 | Draft with timeline & status |
+| T-023 | Post-mortem generator [COMPLETED - Phase 5] | 10 | T-021 | P1 | Draft with timeline & status |
 | T-024 | Frontend: incidents, timeline, memory panel, approvals | 6 | T-018 | P0 | Demo flows work |
 | T-025 | Security test suite (8 cases) | 7,8 | T-017..T-022 | P0 | All pass in CI |
 | T-026 | Demo scripts + data seed | — | T-014,T-021,T-024 | P0 | Six demos reproducible |

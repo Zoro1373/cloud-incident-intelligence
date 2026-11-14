@@ -40,6 +40,16 @@ from backend.app.schemas.memory import (
     ReflectResponse,
     parse_canonical_header,
 )
+from backend.app.schemas.intelligence import (
+    CausalNodeSchema,
+    ChangeImpactReport,
+    CrossAgentInsightSchema,
+    GeneratedRunbookResponse,
+    PostMortemResponse,
+    RootCauseCorrelationResult,
+    RunbookStepSchema,
+    TimelineEventSchema,
+)
 from backend.app.schemas.report import (
     AgentReportSchema,
     EvidenceItem,
@@ -81,6 +91,14 @@ __all__ = [
     "RecalledMemoryItem",
     "ReflectResponse",
     "parse_canonical_header",
+    "CausalNodeSchema",
+    "RootCauseCorrelationResult",
+    "CrossAgentInsightSchema",
+    "RunbookStepSchema",
+    "GeneratedRunbookResponse",
+    "ChangeImpactReport",
+    "TimelineEventSchema",
+    "PostMortemResponse",
     "AgentReportSchema",
     "EvidenceItem",
     "FindingKind",
