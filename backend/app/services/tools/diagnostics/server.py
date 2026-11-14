@@ -54,3 +54,4 @@ async def get_hypervisor_health(parameters: Dict[str, Any]) -> str:
         "Live Migration: Eligible\n"
         "Recommended action: Migrate instance i-0123456789abcdef0 or drain and isolate host node."
     )
+

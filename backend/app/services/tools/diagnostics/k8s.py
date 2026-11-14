@@ -84,3 +84,4 @@ async def check_image_registry(parameters: Dict[str, Any]) -> str:
         "Image status: VERIFIED_EXISTS\n"
         "Vulnerability scan: 0 Critical, 0 High"
     )
+

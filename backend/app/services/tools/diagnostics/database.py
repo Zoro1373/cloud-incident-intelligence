@@ -82,3 +82,4 @@ async def get_database_disk_usage(parameters: Dict[str, Any]) -> str:
         "WAL size: 8.4 GB\n"
         "Disk status: HEALTHY"
     )
+

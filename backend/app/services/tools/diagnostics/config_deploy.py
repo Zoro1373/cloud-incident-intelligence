@@ -64,3 +64,4 @@ async def get_cicd_pipeline_status(parameters: Dict[str, Any]) -> str:
         "ArgoCD Sync Status: Synced (Revision 7f3a9b1)\n"
         "Health: Progressing (1/3 pods ready)"
     )
+

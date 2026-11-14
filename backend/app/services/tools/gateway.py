@@ -121,58 +121,12 @@ class ToolGateway:
 
     def _register_diagnostic_handlers(self) -> None:
         """Register the default specialized diagnostic tool implementations."""
-        from backend.app.services.tools.diagnostics import (
-            check_image_registry,
-            describe_route_tables,
-            describe_security_groups,
-            get_cicd_pipeline_status,
-            get_config_diff,
-            get_connection_counts,
-            get_database_disk_usage,
-            get_deployment_history,
-            get_hypervisor_health,
-            get_iam_change_log,
-            get_instance_status,
-            get_replication_lag,
-            get_system_metrics,
-            kubectl_describe,
-            kubectl_get,
-            kubectl_get_events,
-            kubectl_logs,
-            query_slow_query_log,
-            query_vpc_flow_logs,
-            read_dmesg_logs,
-            run_dns_lookup,
-            run_traceroute_ping,
-            view_locks_and_deadlocks,
-        )
+        import backend.app.services.tools.diagnostics as diag_module
 
-        for fn in [
-            check_image_registry,
-            describe_route_tables,
-            describe_security_groups,
-            get_cicd_pipeline_status,
-            get_config_diff,
-            get_connection_counts,
-            get_database_disk_usage,
-            get_deployment_history,
-            get_hypervisor_health,
-            get_iam_change_log,
-            get_instance_status,
-            get_replication_lag,
-            get_system_metrics,
-            kubectl_describe,
-            kubectl_get,
-            kubectl_get_events,
-            kubectl_logs,
-            query_slow_query_log,
-            query_vpc_flow_logs,
-            read_dmesg_logs,
-            run_dns_lookup,
-            run_traceroute_ping,
-            view_locks_and_deadlocks,
-        ]:
-            self._custom_handlers[fn.__name__] = fn
+        for tool_name in diag_module.__all__:
+            handler = getattr(diag_module, tool_name, None)
+            if handler:
+                self._custom_handlers[tool_name] = handler
 
     def register_tool_handler(self, tool_name: str, handler: Callable) -> None:
         """Register a custom diagnostic execution callback."""
@@ -232,6 +186,7 @@ class ToolGateway:
             "risk_level": 0,
             "output": wrapped_output,
             "raw_output": redacted_output,
+            "structured_output": raw_output if isinstance(raw_output, (dict, list)) else {},
             "excerpt_sha256": excerpt_sha256,
         }
 

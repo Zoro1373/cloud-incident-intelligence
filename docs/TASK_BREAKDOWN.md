@@ -17,8 +17,8 @@ P0 = phase-1 must. Each task's **Definition of Done (DoD)** also requires: tests
 | T-011 | LLM adapter (configurable) + prompt-injection-safe templates [COMPLETED - Phase 2 Part 2] | 1 | T-001 | P0 | Provider swap by env only, prompt injection delimiters, breakout defense |
 | T-012 | Tool Gateway + read-only tool framework + redaction [COMPLETED - Phase 2 Part 2] | 8 | T-004 | P0 | Strict 10-specialist allow-list, ORCH forbidden, shell injection blocked, secrets redacted |
 | T-013 | Orchestrator graph (classify, delegate, merge, conflicts) [COMPLETED - Phase 2 Part 2] | 1,5 | T-006,T-010,T-011 | P0 | LangGraph 5-node workflow, parallel specialist fanout, fault isolation, assessment synthesis |
-| T-014 | Agents A04, A05, A03, A09 (demo-critical) [BATCH 1 (A01-A05) COMPLETED - Phase 3 Part 1] | 1 | T-012,T-013 | P0 | Golden fixtures pass; 5 domain agents (A01-A05) + 23 tools + tests (8/8) pass |
-| T-015 | Agents A01, A02, A06, A07, A08, A10 | 1 | T-012,T-013 | P0 | Golden fixtures pass |
+| T-014 | Agents A04, A05, A03, A09 (demo-critical) [COMPLETED - Phase 3 Parts 1 & 2] | 1 | T-012,T-013 | P0 | Golden fixtures pass; all 10 specialists (A01-A10) + 43 tools verified |
+| T-015 | Agents A01, A02, A06, A07, A08, A10 [COMPLETED - Phase 3 Parts 1 & 2] | 1 | T-012,T-013 | P0 | Golden fixtures pass; concrete classes for A01-A10 registered, 49/49 tests pass |
 | T-016 | Simulator: kind cluster + fault scripts | 15 | T-001 | P0 | ≥ 6 reproducible faults |
 | T-017 | Supervisor service + policy table + validation | 7,8 | T-003,T-005 | P0 | Deny/approve unit tests; unknown tool = L3 |
 | T-018 | Approval workflow API + UI queue | 6 | T-017,T-004 | P0 | Hash-bound, expiring approvals |

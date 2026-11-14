@@ -324,3 +324,4 @@ def test_all_five_specialists_respect_gateway_allowlists(tool_gateway):
         assert len(allowed) >= 4
         # Verify agent ID is well formed
         assert agent_id.startswith("A0")
+
