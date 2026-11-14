@@ -79,3 +79,4 @@ def get_storage_replication_status(params: Dict[str, Any]) -> Dict[str, Any]:
         "sync_latency_ms": 3.2,
         "healthy": True,
     }
+

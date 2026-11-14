@@ -20,12 +20,12 @@ P0 = phase-1 must. Each task's **Definition of Done (DoD)** also requires: tests
 | T-014 | Agents A04, A05, A03, A09 (demo-critical) [COMPLETED - Phase 3 Parts 1 & 2] | 1 | T-012,T-013 | P0 | Golden fixtures pass; all 10 specialists (A01-A10) + 43 tools verified |
 | T-015 | Agents A01, A02, A06, A07, A08, A10 [COMPLETED - Phase 3 Parts 1 & 2] | 1 | T-012,T-013 | P0 | Golden fixtures pass; concrete classes for A01-A10 registered, 49/49 tests pass |
 | T-016 | Simulator: kind cluster + fault scripts | 15 | T-001 | P0 | ≥ 6 reproducible faults |
-| T-017 | Supervisor service + policy table + validation | 7,8 | T-003,T-005 | P0 | Deny/approve unit tests; unknown tool = L3 |
-| T-018 | Approval workflow API + UI queue | 6 | T-017,T-004 | P0 | Hash-bound, expiring approvals |
-| T-019 | Action tickets + Executor (K8s first) | 7 | T-017 | P0 | Only signed tickets run |
-| T-020 | Recovery manager: state export + rollout undo | 9 | T-019,T-016 | P0 | Simulated rollback verified |
-| T-021 | Recovery verification engine | 11 | T-019 | P0 | `RESOLVED` impossible without pass |
-| T-022 | Emergency stop (per-incident/global) | 6 | T-017,T-019 | P0 | Halts running simulated action |
+| T-017 | Supervisor service + policy table + validation [COMPLETED - Phase 4] | 7,8 | T-003,T-005 | P0 | Deny/approve unit tests; unknown tool = L3 |
+| T-018 | Approval workflow API + UI queue [COMPLETED - Phase 4] | 6 | T-017,T-004 | P0 | Hash-bound, expiring approvals |
+| T-019 | Action tickets + Executor (K8s first) [COMPLETED - Phase 4] | 7 | T-017 | P0 | Only signed tickets run |
+| T-020 | Recovery manager: state export + rollout undo [COMPLETED - Phase 4] | 9 | T-019,T-016 | P0 | Simulated rollback verified |
+| T-021 | Recovery verification engine [COMPLETED - Phase 4] | 11 | T-019 | P0 | `RESOLVED` impossible without pass |
+| T-022 | Emergency stop (per-incident/global) [COMPLETED - Phase 4] | 6 | T-017,T-019 | P0 | Halts running simulated action |
 | T-023 | Post-mortem generator | 10 | T-021 | P1 | Draft with timeline & status |
 | T-024 | Frontend: incidents, timeline, memory panel, approvals | 6 | T-018 | P0 | Demo flows work |
 | T-025 | Security test suite (8 cases) | 7,8 | T-017..T-022 | P0 | All pass in CI |

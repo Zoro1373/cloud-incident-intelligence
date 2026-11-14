@@ -471,3 +471,70 @@ async def confirm_incident_resolution(
     await db.refresh(incident)
 
     return IncidentResponse.model_validate(incident)
+
+
+@router.post(
+    "/{incident_id}/stop",
+    response_model=Dict[str, Any],
+    summary="Per-incident emergency stop killswitch",
+    dependencies=[Depends(require_roles(UserRole.ENGINEER, UserRole.ADMIN, UserRole.SECURITY_APPROVER))],
+)
+async def stop_incident(
+    incident_id: str,
+    reason: str = Query("Manual emergency halt requested", description="Reason for stopping execution"),
+    db: AsyncSession = Depends(get_db_session),
+    current_user: AuthenticatedUser = Depends(
+        require_roles(UserRole.ENGINEER, UserRole.ADMIN, UserRole.SECURITY_APPROVER)
+    ),
+) -> Dict[str, Any]:
+    """Halt all active and pending remediation execution for this incident."""
+    from supervisor.app.controls.emergency_stop import emergency_stop_controller
+
+    stmt = select(IncidentModel).where(IncidentModel.id == incident_id)
+    res = await db.execute(stmt)
+    incident = res.scalar_one_or_none()
+    if not incident:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Incident '{incident_id}' not found")
+
+    # Halt incident
+    incident.state = "HALTED"
+
+    # Halt any active or pending actions
+    act_stmt = select(ActionModel).where(
+        ActionModel.incident_id == incident_id,
+        ActionModel.status.in_(["PROPOSED", "AWAITING_APPROVAL", "APPROVED", "EXECUTING"]),
+    )
+    act_res = await db.execute(act_stmt)
+    actions = act_res.scalars().all()
+    for act in actions:
+        act.status = "HALTED"
+
+    # Engage emergency stop controller
+    emergency_stop_controller.trigger_incident_stop(
+        incident_id=incident_id,
+        actor=current_user.username,
+        reason=reason,
+    )
+
+    # Log to audit trail
+    await AuditHashChainService.append_record(
+        session=db,
+        actor=current_user.username,
+        event_type="INCIDENT_EMERGENCY_STOP",
+        incident_id=incident_id,
+        payload={
+            "halted_by": current_user.username,
+            "reason": reason,
+            "actions_halted_count": len(actions),
+        },
+    )
+
+    await db.commit()
+
+    return {
+        "incident_id": incident_id,
+        "state": "HALTED",
+        "actions_halted": len(actions),
+        "message": f"Emergency stop activated for incident '{incident_id}'. Remediation halted.",
+    }
+

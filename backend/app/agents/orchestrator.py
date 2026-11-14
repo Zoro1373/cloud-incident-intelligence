@@ -17,6 +17,7 @@ from backend.app.services.audit.hash_chain import AuditHashChainService
 from backend.app.services.llm.adapter import LLMAdapter
 from backend.app.services.memory import HindsightMemoryService
 from backend.app.services.tools.gateway import ToolGateway
+from supervisor.app.service import SupervisorService
 
 logger = logging.getLogger(__name__)
 
@@ -162,5 +163,15 @@ class IncidentOrchestrator:
                 parameters_hash=params_hash,
             )
             db.add(action_model)
+            await db.flush()
 
-        await db.flush()
+            # Automatically submit proposed action to the Supervisor for policy evaluation & approval generation
+            try:
+                supervisor = SupervisorService(audit_service=self.audit_service)
+                await supervisor.evaluate_and_register_proposal(
+                    session=db,
+                    action=action_model,
+                    environment=incident_model.environment if incident_model else "dev",
+                )
+            except Exception as exc:
+                logger.warning("Supervisor evaluation skipped or failed for action %s: %s", action_id, exc)

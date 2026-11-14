@@ -83,3 +83,4 @@ def get_waf_ddos_metrics(params: Dict[str, Any]) -> Dict[str, Any]:
         "top_attack_vector": "HTTP Flood /api/v1/checkout",
         "top_attacking_cidrs": ["198.51.100.0/24", "203.0.113.0/24"],
     }
+

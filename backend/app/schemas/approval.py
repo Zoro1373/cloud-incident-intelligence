@@ -30,7 +30,7 @@ class ApprovalResponse(BaseModel):
     action_id: str
     requested_at: datetime
     approver_user: Optional[str] = None
-    decision: str
+    decision: Optional[str] = "PENDING"
     decided_at: Optional[datetime] = None
     comment: Optional[str] = None
     parameters_hash: str

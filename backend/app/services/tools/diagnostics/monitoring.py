@@ -100,3 +100,4 @@ def detect_metric_gaps(params: Dict[str, Any]) -> Dict[str, Any]:
         "scrape_interval_seconds": 15,
         "data_completeness_pct": 100.0,
     }
+

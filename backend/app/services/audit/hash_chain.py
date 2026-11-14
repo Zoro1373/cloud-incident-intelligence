@@ -83,6 +83,26 @@ class AuditHashChainService:
         await session.refresh(record)
         return record
 
+    @classmethod
+    async def log_event(
+        cls,
+        session: AsyncSession,
+        actor: str,
+        event_type: str,
+        payload: Optional[Dict[str, Any]] = None,
+        incident_id: Optional[str] = None,
+        action_id: Optional[str] = None,
+    ) -> AuditRecordModel:
+        """Alias helper to append an audit record to the hash chain."""
+        return await cls.append_record(
+            session=session,
+            actor=actor,
+            event_type=event_type,
+            payload=payload or {},
+            incident_id=incident_id,
+            action_id=action_id,
+        )
+
     @staticmethod
     async def verify_chain_integrity(session: AsyncSession) -> AuditChainVerificationResult:
         """Verify the integrity of the entire audit record chain from genesis to head.
