@@ -50,3 +50,4 @@ def redact_tool_output(raw_output: str) -> str:
         redacted = pattern.sub(replacement, redacted)
 
     return redacted
+

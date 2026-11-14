@@ -117,3 +117,4 @@ class LLMAdapter:
             severity = "SEV2"
 
         return unique_categories, severity
+

@@ -117,6 +117,62 @@ class ToolGateway:
 
     def __init__(self) -> None:
         self._custom_handlers: Dict[str, Callable] = {}
+        self._register_diagnostic_handlers()
+
+    def _register_diagnostic_handlers(self) -> None:
+        """Register the default specialized diagnostic tool implementations."""
+        from backend.app.services.tools.diagnostics import (
+            check_image_registry,
+            describe_route_tables,
+            describe_security_groups,
+            get_cicd_pipeline_status,
+            get_config_diff,
+            get_connection_counts,
+            get_database_disk_usage,
+            get_deployment_history,
+            get_hypervisor_health,
+            get_iam_change_log,
+            get_instance_status,
+            get_replication_lag,
+            get_system_metrics,
+            kubectl_describe,
+            kubectl_get,
+            kubectl_get_events,
+            kubectl_logs,
+            query_slow_query_log,
+            query_vpc_flow_logs,
+            read_dmesg_logs,
+            run_dns_lookup,
+            run_traceroute_ping,
+            view_locks_and_deadlocks,
+        )
+
+        for fn in [
+            check_image_registry,
+            describe_route_tables,
+            describe_security_groups,
+            get_cicd_pipeline_status,
+            get_config_diff,
+            get_connection_counts,
+            get_database_disk_usage,
+            get_deployment_history,
+            get_hypervisor_health,
+            get_iam_change_log,
+            get_instance_status,
+            get_replication_lag,
+            get_system_metrics,
+            kubectl_describe,
+            kubectl_get,
+            kubectl_get_events,
+            kubectl_logs,
+            query_slow_query_log,
+            query_vpc_flow_logs,
+            read_dmesg_logs,
+            run_dns_lookup,
+            run_traceroute_ping,
+            view_locks_and_deadlocks,
+        ]:
+            self._custom_handlers[fn.__name__] = fn
 
     def register_tool_handler(self, tool_name: str, handler: Callable) -> None:
         """Register a custom diagnostic execution callback."""
@@ -147,7 +203,12 @@ class ToolGateway:
         # 3. Execute tool (custom handler or simulated telemetry)
         try:
             if tool_name in self._custom_handlers:
-                raw_output = await self._custom_handlers[tool_name](parameters)
+                handler = self._custom_handlers[tool_name]
+                import inspect
+                if inspect.iscoroutinefunction(handler):
+                    raw_output = await handler(parameters)
+                else:
+                    raw_output = handler(parameters)
             else:
                 raw_output = self._default_simulated_telemetry(agent_id, tool_name, parameters)
         except Exception as exc:
@@ -221,3 +282,4 @@ class ToolGateway:
             return f"Alert: HighHttp5xxRate on {target}, Triggered: 14:02:10Z, Active: True"
 
         return f"Diagnostic tool '{tool_name}' executed for agent '{agent_id}' with parameters: {parameters}. Status: OK."
+

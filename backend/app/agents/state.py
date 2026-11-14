@@ -25,3 +25,4 @@ class OrchestratorGraphState(TypedDict, total=False):
     consolidated_assessment: Optional[Dict[str, Any]]
     proposed_actions: List[Dict[str, Any]]
     errors: List[str]
+

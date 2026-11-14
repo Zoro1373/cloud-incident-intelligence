@@ -3,7 +3,7 @@
 import hashlib
 import json
 from enum import Enum
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -44,6 +44,7 @@ class ActionProposalSchema(BaseModel):
     target_resources: List[str]
     rationale: str
     evidence_refs: List[str] = Field(default_factory=list)
+    risk_level: Optional[int] = Field(default=None, ge=0, le=3, description="Estimated risk level proposed by agent")
     recovery_mechanism: RecoveryMechanismType = Field(default=RecoveryMechanismType.STATE_EXPORT)
     idempotency_key: str
 

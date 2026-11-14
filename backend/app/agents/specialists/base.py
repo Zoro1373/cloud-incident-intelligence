@@ -499,16 +499,9 @@ class MonitoringDiagnosticAgent(BaseSpecialistAgent):
         )
 
 
-# Pre-populated specialist registry for immediate routing in Phase 2
-SPECIALIST_REGISTRY: Dict[str, BaseSpecialistAgent] = {
-    "A01": ServerVMDiagnosticAgent(),
-    "A02": NetworkDiagnosticAgent(),
-    "A03": DatabaseDiagnosticAgent(),
-    "A04": KubernetesDiagnosticAgent(),
-    "A05": ConfigDiagnosticAgent(),
-    "A06": TrafficDiagnosticAgent(),
-    "A07": StorageDiagnosticAgent(),
-    "A08": SecurityDiagnosticAgent(),
-    "A09": CascadingDiagnosticAgent(),
-    "A10": MonitoringDiagnosticAgent(),
-}
+def __getattr__(name: str):
+    if name == "SPECIALIST_REGISTRY":
+        from backend.app.agents.specialists.registry import SPECIALIST_REGISTRY
+        return SPECIALIST_REGISTRY
+    raise AttributeError(f"module {__name__} has no attribute {name}")
+
