@@ -172,3 +172,4 @@ def parse_canonical_header(content: str) -> dict:
         meta["agent"] = agent_match.group(1)
 
     return meta
+

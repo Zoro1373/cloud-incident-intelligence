@@ -6,9 +6,9 @@ P0 = phase-1 must. Each task's **Definition of Done (DoD)** also requires: tests
 |----|------|---------|-----------|-----|--------------------|
 | T-001 | Repo, CI, pre-commit, secret scan [COMPLETED - Phase 0 Task 2] | — | — | P0 | CI green on empty app; foundation tests pass (5/5) |
 | T-002 | Hindsight API verification spike [COMPLETED - Phase 1 Task 1] | 2 | — | P0 | Written results for all VERIFY items in HINDSIGHT_INTEGRATION_GUIDE.md |
-| T-003 | PostgreSQL schema + migrations + roles | all | T-001 | P0 | Matches data model; audit role INSERT-only |
-| T-004 | Auth + RBAC (human roles) | 8 | T-003 | P0 | Role tests pass |
-| T-005 | Audit log with hash chain + verifier | 7 | T-003 | P0 | Tamper test detects edits |
+| T-003 | PostgreSQL schema + migrations + roles [COMPLETED - Phase 2 Part 1] | all | T-001 | P0 | Matches data model; 8 ORM models, alembic configured, audit role INSERT-only |
+| T-004 | Auth + RBAC (human roles) [COMPLETED - Phase 2 Part 1] | 8 | T-003 | P0 | JWT authentication, 4 roles + system, role tests pass |
+| T-005 | Audit log with hash chain + verifier [COMPLETED - Phase 2 Part 1] | 7 | T-003 | P0 | SHA-256 hash chain, tamper test detects edits, deletion test detects gap, checkpoint export |
 | T-006 | Incident intake API + alert webhook + dedupe | 1 | T-003,T-004 | P0 | Create/list/get; duplicate alerts merged |
 | T-007 | Memory Service + Hindsight adapter + fake [COMPLETED - Phase 1 Task 1] | 2,4 | T-002 | P0 | Round trip on real bank; fake used in CI; 10/10 tests pass |
 | T-008 | Retain gate & promotion job [COMPLETED - Phase 1 Task 1] | 2,11 | T-007,T-005 | P0 | Unverified incident cannot reach `iir-verified`; SHA-256 dedupe |

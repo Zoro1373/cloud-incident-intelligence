@@ -155,3 +155,4 @@ Three golden incident fixtures are provided for seeding demo and replay scenario
 1. `INC-2026-0001` (Verified): PostgreSQL Connection Pool Exhaustion on `checkout-api` caused by `DB_POOL_MAX` lowered to 20 in deploy `7f3a`. Resolution: `kubectl rollout undo`. Failed attempt: Pod restart.
 2. `INC-2026-0002` (Verified): Redis Cache Eviction Spike on `cart-service`. Resolution: `volatile-lru` policy + memory bump to 4GB.
 3. `INC-2026-0003` (Unverified): Intermittent CoreDNS lookup latency on `payment-gateway`. State: `INVESTIGATING`.
+

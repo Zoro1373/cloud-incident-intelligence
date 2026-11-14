@@ -23,6 +23,8 @@ dependencies = [
     "hindsight-client>=1.0.0",
     "langgraph>=0.2.0",
     "langchain-core>=0.2.0",
+    "aiosqlite>=0.20.0",
+    "pyjwt>=2.8.0",
 ]
 
 [project.optional-dependencies]

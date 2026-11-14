@@ -73,3 +73,4 @@ class RetainGate:
         """Clear cached retention hashes."""
         self._retained_hashes.clear()
         self._seen_incident_ids.clear()
+
