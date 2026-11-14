@@ -27,3 +27,4 @@ class RecoveryPointModel(Base):
     )
 
     action: Mapped["ActionModel"] = relationship("ActionModel", back_populates="recovery_points")
+

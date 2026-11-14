@@ -29,6 +29,11 @@ class SecretRedactionFilter(logging.Filter):
             ),
             r"\1[REDACTED]\2",
         ),
+        # Database connection strings with embedded passwords
+        (
+            re.compile(r"(postgres(?:ql)?://[^:]+:)([^@]+)(@)", re.IGNORECASE),
+            r"\1[REDACTED]\3",
+        ),
         # Raw JWT strings
         (
             re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),

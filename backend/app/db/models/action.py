@@ -1,5 +1,6 @@
 """SQLAlchemy ORM model for Actions table."""
 
+import uuid
 from typing import Any, Dict, List, Optional
 from sqlalchemy import JSON, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -11,7 +12,9 @@ class ActionModel(Base):
 
     __tablename__ = "actions"
 
-    id: Mapped[str] = mapped_column(String(32), primary_key=True)  # e.g., 'ACT-0102'
+    id: Mapped[str] = mapped_column(
+        String(32), primary_key=True, default=lambda: f"ACT-{uuid.uuid4().hex[:6].upper()}"
+    )  # e.g., 'ACT-0102'
     incident_id: Mapped[str] = mapped_column(
         String(32), ForeignKey("incidents.id", ondelete="CASCADE"), nullable=False
     )
@@ -34,3 +37,4 @@ class ActionModel(Base):
     recovery_points: Mapped[List["RecoveryPointModel"]] = relationship(
         "RecoveryPointModel", back_populates="action", cascade="all, delete-orphan"
     )
+

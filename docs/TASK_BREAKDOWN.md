@@ -9,14 +9,14 @@ P0 = phase-1 must. Each task's **Definition of Done (DoD)** also requires: tests
 | T-003 | PostgreSQL schema + migrations + roles [COMPLETED - Phase 2 Part 1] | all | T-001 | P0 | Matches data model; 8 ORM models, alembic configured, audit role INSERT-only |
 | T-004 | Auth + RBAC (human roles) [COMPLETED - Phase 2 Part 1] | 8 | T-003 | P0 | JWT authentication, 4 roles + system, role tests pass |
 | T-005 | Audit log with hash chain + verifier [COMPLETED - Phase 2 Part 1] | 7 | T-003 | P0 | SHA-256 hash chain, tamper test detects edits, deletion test detects gap, checkpoint export |
-| T-006 | Incident intake API + alert webhook + dedupe | 1 | T-003,T-004 | P0 | Create/list/get; duplicate alerts merged |
+| T-006 | Incident intake API + alert webhook + dedupe [COMPLETED - Phase 2 Part 2] | 1 | T-003,T-004 | P0 | Create/list/get, confirmation gates verified retain, duplicate alerts merged |
 | T-007 | Memory Service + Hindsight adapter + fake [COMPLETED - Phase 1 Task 1] | 2,4 | T-002 | P0 | Round trip on real bank; fake used in CI; 10/10 tests pass |
 | T-008 | Retain gate & promotion job [COMPLETED - Phase 1 Task 1] | 2,11 | T-007,T-005 | P0 | Unverified incident cannot reach `iir-verified`; SHA-256 dedupe |
 | T-009 | Recall with verification labels; Reflect wrapper [COMPLETED - Phase 1 Task 1] | 2,4 | T-007 | P0 | Labels always present in results (VERIFIED vs UNVERIFIED) |
 | T-010 | Knowledge classification (Known/Related/Unknown) [COMPLETED - Phase 1 Task 1] | 3 | T-009 | P0 | Multi-signal classifier verified (Known, Related, Unknown) |
-| T-011 | LLM adapter (configurable) + prompt-injection-safe templates | 1 | T-001 | P0 | Provider swap by env only |
-| T-012 | Tool Gateway + read-only tool framework + redaction | 8 | T-004 | P0 | Allow-list enforced; arg validation tests |
-| T-013 | Orchestrator graph (classify, delegate, merge, conflicts) | 1,5 | T-006,T-010,T-011 | P0 | Multi-agent fixture produces one assessment |
+| T-011 | LLM adapter (configurable) + prompt-injection-safe templates [COMPLETED - Phase 2 Part 2] | 1 | T-001 | P0 | Provider swap by env only, prompt injection delimiters, breakout defense |
+| T-012 | Tool Gateway + read-only tool framework + redaction [COMPLETED - Phase 2 Part 2] | 8 | T-004 | P0 | Strict 10-specialist allow-list, ORCH forbidden, shell injection blocked, secrets redacted |
+| T-013 | Orchestrator graph (classify, delegate, merge, conflicts) [COMPLETED - Phase 2 Part 2] | 1,5 | T-006,T-010,T-011 | P0 | LangGraph 5-node workflow, parallel specialist fanout, fault isolation, assessment synthesis |
 | T-014 | Agents A04, A05, A03, A09 (demo-critical) | 1 | T-012,T-013 | P0 | Golden fixtures pass |
 | T-015 | Agents A01, A02, A06, A07, A08, A10 | 1 | T-012,T-013 | P0 | Golden fixtures pass |
 | T-016 | Simulator: kind cluster + fault scripts | 15 | T-001 | P0 | ≥ 6 reproducible faults |

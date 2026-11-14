@@ -190,3 +190,4 @@ class AuditHashChainService:
             p.write_text(checkpoint.model_dump_json(indent=2), encoding="utf-8")
 
         return checkpoint
+

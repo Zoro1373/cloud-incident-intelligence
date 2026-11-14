@@ -26,3 +26,4 @@ class MemorySyncModel(Base):
     content_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
 
     incident: Mapped["IncidentModel"] = relationship("IncidentModel", back_populates="memory_syncs")
+

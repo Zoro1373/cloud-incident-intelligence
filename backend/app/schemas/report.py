@@ -60,6 +60,7 @@ class AgentReportSchema(BaseModel):
     status: ReportStatus
     findings: List[FindingSchema] = Field(default_factory=list)
     hypotheses: List[HypothesisSchema] = Field(default_factory=list)
+    proposed_actions: List[Dict[str, Any]] = Field(default_factory=list)
     could_not_verify: List[str] = Field(default_factory=list)
     memory_candidates: List[Dict[str, Any]] = Field(default_factory=list)
     created_at: Optional[datetime] = None
@@ -74,3 +75,4 @@ class InvestigationTaskSchema(BaseModel):
     affected_resources: List[str] = Field(default_factory=list)
     recalled_context: List[Dict[str, Any]] = Field(default_factory=list)
     constraints: Optional[Dict[str, Any]] = None
+

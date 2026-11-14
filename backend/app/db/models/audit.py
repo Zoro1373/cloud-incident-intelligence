@@ -21,3 +21,4 @@ class AuditRecordModel(Base):
     payload: Mapped[Dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     prev_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     hash: Mapped[str] = mapped_column(String(64), nullable=False)
+

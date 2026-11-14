@@ -50,3 +50,4 @@ class AgentReportModel(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=func.now())
 
     incident: Mapped["IncidentModel"] = relationship("IncidentModel", back_populates="agent_reports")
+

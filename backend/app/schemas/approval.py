@@ -36,3 +36,4 @@ class ApprovalResponse(BaseModel):
     parameters_hash: str
     expires_at: Optional[datetime] = None
     additional_confirmation: Optional[Dict[str, Any]] = None
+

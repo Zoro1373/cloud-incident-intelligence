@@ -26,3 +26,4 @@ class ApprovalModel(Base):
     additional_confirmation: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSON, nullable=True)
 
     action: Mapped["ActionModel"] = relationship("ActionModel", back_populates="approval")
+

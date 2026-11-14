@@ -48,3 +48,4 @@ class IncidentModel(Base):
     memory_syncs: Mapped[List["MemorySyncModel"]] = relationship(
         "MemorySyncModel", back_populates="incident", cascade="all, delete-orphan"
     )
+

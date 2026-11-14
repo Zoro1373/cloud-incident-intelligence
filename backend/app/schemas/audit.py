@@ -32,3 +32,4 @@ class AuditCheckpoint(BaseModel):
     hash: str
     ts: str
     total_records: int
+

@@ -71,3 +71,4 @@ async def get_audit_checkpoint(
 ) -> AuditCheckpoint:
     """Retrieves the latest audit anchor checkpoint (sequence and SHA-256 hash)."""
     return await AuditHashChainService.export_anchor_checkpoint(db)
+

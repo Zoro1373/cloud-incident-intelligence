@@ -106,3 +106,4 @@ class ConsolidatedAssessment(BaseModel):
     ranked_causes: List[Dict[str, Any]] = Field(default_factory=list)
     conflicts: List[Dict[str, Any]] = Field(default_factory=list)
     remediation_plan: List[Dict[str, Any]] = Field(default_factory=list)
+
