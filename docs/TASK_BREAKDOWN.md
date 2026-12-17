@@ -19,7 +19,7 @@ P0 = phase-1 must. Each task's **Definition of Done (DoD)** also requires: tests
 | T-013 | Orchestrator graph (classify, delegate, merge, conflicts) [COMPLETED - Phase 2 Part 2] | 1,5 | T-006,T-010,T-011 | P0 | LangGraph 5-node workflow, parallel specialist fanout, fault isolation, assessment synthesis |
 | T-014 | Agents A04, A05, A03, A09 (demo-critical) [COMPLETED - Phase 3 Parts 1 & 2] | 1 | T-012,T-013 | P0 | Golden fixtures pass; all 10 specialists (A01-A10) + 43 tools verified |
 | T-015 | Agents A01, A02, A06, A07, A08, A10 [COMPLETED - Phase 3 Parts 1 & 2] | 1 | T-012,T-013 | P0 | Golden fixtures pass; concrete classes for A01-A10 registered, 49/49 tests pass |
-| T-016 | Simulator: kind cluster + fault scripts | 15 | T-001 | P0 | ≥ 6 reproducible faults |
+| T-016 | Simulator: kind cluster + fault scripts [COMPLETED - Phase 7] | 15 | T-001 | P0 | ≥ 6 reproducible faults |
 | T-017 | Supervisor service + policy table + validation [COMPLETED - Phase 4] | 7,8 | T-003,T-005 | P0 | Deny/approve unit tests; unknown tool = L3 |
 | T-018 | Approval workflow API + UI queue [COMPLETED - Phase 4] | 6 | T-017,T-004 | P0 | Hash-bound, expiring approvals |
 | T-019 | Action tickets + Executor (K8s first) [COMPLETED - Phase 4] | 7 | T-017 | P0 | Only signed tickets run |
@@ -32,6 +32,6 @@ P0 = phase-1 must. Each task's **Definition of Done (DoD)** also requires: tests
 | T-026 | Demo scripts + data seed | — | T-014,T-021,T-024 | P0 | Six demos reproducible |
 | T-027 | Snapshots for disk/DB (cloud-specific) | 9 | T-020 | P1 | Provider chosen first (TBD) |
 | T-028 | Analytics views + Grafana dashboard [COMPLETED - Phase 6] | 17 | T-021 | P1 | Dashboards load |
-| T-029 | Runbook generation, predictive, change impact, replay, agent monitoring | 12–16 | T-026 | P2 | Per [FEATURES.md](FEATURES.md) |
+| T-029 | Runbook generation, predictive, change impact, replay, agent monitoring [COMPLETED - Phase 7] | 12–16 | T-026 | P2 | Per [FEATURES.md](FEATURES.md) |
 
 Critical path: T-002 → T-007 → T-009/T-010 → T-013 → T-014 → T-017 → T-019 → T-020/T-021 → T-026.

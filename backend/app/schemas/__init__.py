@@ -9,6 +9,18 @@ from backend.app.schemas.action import (
     RecoveryPointSummary,
     compute_canonical_parameters_hash,
 )
+from backend.app.schemas.advanced import (
+    AgentBehaviorMetric,
+    AgentBehaviorReportResponse,
+    FailureSimulationRequest,
+    FailureSimulationResponse,
+    IncidentReplayResponse,
+    MetricSample,
+    PredictiveAlertResponse,
+    PredictiveCheckRequest,
+    ReplayStepSchema,
+    SLADowntimeEstimateResponse,
+)
 from backend.app.schemas.analytics import AnalyticsSummaryResponse
 from backend.app.schemas.approval import (
     ApprovalDecision,
@@ -68,9 +80,19 @@ __all__ = [
     "ActionProposalSchema",
     "ActionResponse",
     "ActionStatus",
+    "AgentBehaviorMetric",
+    "AgentBehaviorReportResponse",
     "AnalyticsSummaryResponse",
+    "FailureSimulationRequest",
+    "FailureSimulationResponse",
+    "IncidentReplayResponse",
+    "MetricSample",
+    "PredictiveAlertResponse",
+    "PredictiveCheckRequest",
     "RecoveryMechanismType",
     "RecoveryPointSummary",
+    "ReplayStepSchema",
+    "SLADowntimeEstimateResponse",
     "compute_canonical_parameters_hash",
     "ApprovalDecision",
     "ApprovalDecisionRequest",
