@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Activity, BarChart3, CheckSquare, FileSearch, Shield, UserCheck } from "lucide-react";
 import { apiClient, DependenciesHealthResponse, HealthResponse, UserRole } from "./api/client";
 import { EmergencyStop } from "./components/EmergencyStop";

@@ -27,7 +27,7 @@ async def dependencies_health_check() -> Dict[str, Any]:
         "service": "cloud-incident-intelligence-api",
         "database": {
             "configured": bool(settings.DATABASE_URL),
-            "type": "postgresql",
+            "type": "sqlite" if "sqlite" in settings.DATABASE_URL else "postgresql",
             "audit_db_configured": bool(settings.AUDIT_DATABASE_URL),
         },
         "hindsight_configured": settings.is_hindsight_configured,

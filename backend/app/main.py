@@ -3,17 +3,20 @@
 Configures CORS, Request ID tracking, structured logging, and mounts the v1 API router.
 """
 
+from contextlib import asynccontextmanager
 import uuid
-from typing import Any, Dict
+from typing import Any, AsyncIterator, Dict
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
 
+import backend.app.db.models  # noqa: F401 - register all ORM models on Base.metadata
 from backend.app.core.config import settings
 from backend.app.core.logging import setup_logging
 from backend.app.api.v1.router import api_router
 from backend.app.api.websocket import ws_router
+from backend.app.db.session import init_db
 
 # Initialize structured logging
 logger = setup_logging(settings.LOG_LEVEL)
@@ -30,6 +33,14 @@ class RequestIDMiddleware(BaseHTTPMiddleware):
         return response
 
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    """Bootstrap SQLite tables automatically for local dev environments."""
+    if "sqlite" in settings.DATABASE_URL:
+        await init_db()
+    yield
+
+
 def create_app() -> FastAPI:
     """Application factory for FastAPI backend."""
     app = FastAPI(
@@ -39,6 +50,7 @@ def create_app() -> FastAPI:
         openapi_url=f"{settings.API_V1_STR}/openapi.json",
         docs_url=f"{settings.API_V1_STR}/docs",
         redoc_url=f"{settings.API_V1_STR}/redoc",
+        lifespan=lifespan,
     )
 
     # Add middlewares
