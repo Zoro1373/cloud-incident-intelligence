@@ -59,7 +59,7 @@ The system ingests infrastructure incidents and Alertmanager webhooks, recalls i
 
 ---
 
-## Key Capabilities (Phases 0–5 Implemented)
+## Key Capabilities (Phases 0–8 Complete)
 
 - **Dual-Bank Persistent Memory (`backend/app/services/memory/`)**:
   - `iir-verified`: Stores only human-confirmed resolutions (`state == CLOSED`, `verification_status == PASSED`, `human_confirmation` present) enforced by `RetainGate` with SHA-256 deduplication.
@@ -75,10 +75,11 @@ The system ingests infrastructure incidents and Alertmanager webhooks, recalls i
   - Pre-action recovery snapshots (`SNP-...`), single-use HMAC-SHA256 `ActionTicket`s, post-action stability verification, automated rollback on regression, and per-incident/global emergency stops.
 - **Advanced Incident Intelligence (`backend/app/services/intelligence/`)**:
   - Multi-tier Root-Cause Correlation (`ROOT_CAUSE` $\rightarrow$ `PROPAGATION_HOP` $\rightarrow$ `SURFACE_SYMPTOM`) with Hindsight `reflect` synthesis and anti-pattern extraction.
-  - Cross-Agent Knowledge Sharing Bus (`CrossAgentKnowledgeBus`).
-  - Intelligent 5-phase Runbook Generator (`PRE_FLIGHT`, `DIAGNOSIS`, `REMEDIATION`, `VERIFICATION`, `ROLLBACK`) with `DO NOT` anti-pattern warnings.
-  - Change Impact & Blast-Radius Analyzer (`blast_radius_score`, `sla_breach_risk`).
-  - Automated Blameless Post-Mortem Generator (`T-023`) built from the cryptographic audit timeline.
+  - Cross-Agent Knowledge Sharing Bus (`CrossAgentKnowledgeBus`), Intelligent 5-phase Runbook Generator, Change Impact & Blast-Radius Analyzer, and Automated Blameless Post-Mortem Generator (`T-023`).
+- **React SRE Command Center, WebSockets & SRE Analytics (`frontend/`, `backend/app/api/websocket.py`)**:
+  - Dark-mode React + TypeScript + Tailwind UI with interactive RBAC role switcher, one-click hackathon presets, live WebSocket incident streaming (`/ws/incidents/{id}`), Hindsight provenance badges, L2/L3 approval modal, and SRE analytics dashboard (`/api/v1/analytics/summary`).
+- **Advanced Reliability & Chaos Engineering (`backend/app/services/advanced/`, `sim/`)**:
+  - Linear-trend Predictive Failure Detection, Incident Replay with Hindsight memory evolution, Safe Non-Prod Failure Simulator (`sim/kind.yaml` & fault scripts), Agent Behavior & Drift Monitor, and SLA Error-Budget Estimator.
 
 ---
 
@@ -103,10 +104,10 @@ The system ingests infrastructure incidents and Alertmanager webhooks, recalls i
 │       ├── signer/           # Single-use HMAC-SHA256 ActionTicket signer
 │       ├── snapshot/         # Pre-action recovery point (SNP-...) manager
 │       └── verifier/         # Post-action health & SLO verification engine
-├── frontend/                 # Vite + React + TypeScript + Tailwind SRE command center shell
-├── sim/                      # Workload & fault injection placeholders
-├── scripts/                  # PostgreSQL initialization script (app_user & audit_writer roles)
-├── tests/                    # Automated test suite (67 tests across memory & unit suites)
+├── frontend/                 # Vite + React + TypeScript + Tailwind SRE Command Center UI
+├── sim/                      # kind cluster config & fault-injection scripts
+├── scripts/                  # PostgreSQL init script & live hackathon demo runner CLI
+├── tests/                    # Automated test suite (97 tests across unit, memory, security & scenarios)
 ├── docs/                     # Complete architectural specifications, audit report, and task breakdown
 ├── docker-compose.yml        # PostgreSQL 16, Prometheus, and Grafana local stack
 ├── pyproject.toml            # Python project metadata, pytest, ruff, and mypy config
@@ -120,29 +121,23 @@ The system ingests infrastructure incidents and Alertmanager webhooks, recalls i
 - **Backend & Agents:** Python 3.11+, FastAPI, LangGraph, LangChain Core, Pydantic v2, `hindsight-client`
 - **Database & Migrations:** PostgreSQL 16 (`asyncpg`), SQLAlchemy 2.0 (Async), Alembic (`aiosqlite` for in-memory tests)
 - **Security:** `PyJWT` (HS256), HMAC-SHA256 single-use action tickets, SHA-256 hash-chained audit log
-- **Frontend (Skeleton):** React 18, TypeScript, Vite, Tailwind CSS, Lucide Icons
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Lucide Icons
 - **Observability & Dev Infra:** Docker Compose (PostgreSQL 16, Prometheus v2.51, Grafana 10.4)
 - **Testing & Quality:** `pytest`, `pytest-asyncio`, `httpx`, `ruff`, `mypy`
 
 ---
 
-## Quick Start
+## Quickstart & Hackathon Demo Guide
 
 ### 1. Prerequisites
 - Python `>= 3.11`
-- Docker & Docker Compose (optional for local PostgreSQL/Prometheus/Grafana; tests run standalone with in-memory SQLite and `FakeHindsightClient`)
-- Node.js `>= 18` (for the frontend shell)
+- Docker & Docker Compose (optional for local PostgreSQL/Prometheus/Grafana; tests and the demo script run standalone with in-memory SQLite and `FakeHindsightClient`)
+- Node.js `>= 18` (for the React SRE Command Center dashboard)
 
-### 2. Environment Setup
+### 2. Environment Setup & Dependencies
 ```bash
 cp .env.example .env
-# Edit .env with your Hindsight, LLM, and signing keys if running against live services
-```
-
-Install Python dependencies:
-```bash
-pip install -e ".[dev]"
-# or: pip install -r requirements.txt
+pip install -r requirements.txt
 ```
 
 ### 3. Run Local Infrastructure (Optional)
@@ -153,27 +148,28 @@ This starts PostgreSQL 16 (`localhost:5432` with `app_user` and `audit_writer` r
 
 ### 4. Start the Services
 ```bash
-# Backend API (port 8000)
-uvicorn backend.app.main:app --reload --port 8000
+# FastAPI Backend (port 8000)
+uvicorn backend.main:app --reload --port 8000
 
-# Isolated Security & Recovery Supervisor (port 8001)
-uvicorn supervisor.app.main:supervisor_app --reload --port 8001
+# Independent Security & Recovery Supervisor (port 8001)
+uvicorn supervisor.main:app --reload --port 8001
 
-# Frontend shell (port 5173)
+# React SRE Command Center Dashboard (port 5173)
 cd frontend && npm install && npm run dev
 ```
 
 ---
 
-## Running Tests
+## Running Tests & Live Hackathon Demo
 
-All unit and integration tests run deterministically offline using in-memory SQLite (`sqlite+aiosqlite:///:memory:`) and `FakeHindsightClient`:
+### Full Automated Test Suite (`97 passed`)
+All tests run deterministically offline using in-memory SQLite (`sqlite+aiosqlite:///:memory:`) and `FakeHindsightClient`:
 
 ```bash
 python -m pytest -v
 ```
 
-**Current Test Status:** `67 passed` across:
+**Test Breakdown (97 tests total):**
 - `tests/unit/test_foundation.py` (5 tests) — Health probes, `SecretStr` masking, log redaction, supervisor isolation
 - `tests/memory/test_hindsight_memory.py` (10 tests) — Dual-bank isolation, `RetainGate`, SHA-256 dedupe, `Recall` provenance, `Reflect`, `KnowledgeClassifier`
 - `tests/unit/test_db_rbac_audit.py` (8 tests) — 8 ORM models, canonical parameter hashing, JWT/RBAC, SHA-256 audit tamper & deletion detection
@@ -182,24 +178,38 @@ python -m pytest -v
 - `tests/unit/test_remaining_five_specialists.py` (8 tests) — Specialists `A06`–`A10`, all 43 tools registered, cascading failure collaboration
 - `tests/unit/test_supervisor_and_recovery.py` (10 tests) — Deterministic policy, L1–L3 approvals, HMAC tickets, snapshots, automatic rollback, emergency stops
 - `tests/unit/test_advanced_incident_intelligence.py` (8 tests) — Causal chain, Hindsight `reflect`, knowledge bus, 5-phase runbooks, change impact, automated post-mortems
+- `tests/unit/test_analytics_websocket_and_ui.py` (8 tests) — SRE analytics, role token issuance, action/snapshot listing, WebSocket telemetry, UI component checks
+- `tests/unit/test_advanced_features.py` (8 tests) — Predictive detection, incident replay, failure simulator, agent drift monitoring, SLA error-budget burn
+- `tests/security/test_security_abuse_suite.py` (8 tests) — Mandatory adversarial abuse & red-team suite (`T-025`)
+- `tests/scenarios/test_demo_scenarios.py` (6 tests) — End-to-end hackathon demonstration scenarios 1–6 (`T-026`)
+
+### 6-Scenario Live Demo Runner CLI
+Execute all 6 hackathon scenarios sequentially and verify the cryptographic audit chain:
+```bash
+python scripts/run_demo_scenarios.py
+```
 
 ---
 
-## Key API Endpoints (`/api/v1`)
+## Key API Endpoints (`/api/v1` & `/ws`)
 
 | Method | Endpoint | Roles | Purpose |
 | :--- | :--- | :--- | :--- |
+| `POST` | `/api/v1/auth/token` | Dev/Staging | Issue role-scoped JWT for interactive RBAC switching |
 | `GET` | `/api/v1/health`, `/health/dependencies` | Public | Liveness & dependency readiness |
 | `POST` | `/api/v1/incidents` | `engineer`, `admin` | Submit incident & trigger LangGraph investigation |
 | `POST` | `/api/v1/webhooks/alertmanager` | `system` | Alertmanager webhook intake with deduplication |
 | `GET` | `/api/v1/incidents`, `/incidents/{id}` | `viewer`+ | List & inspect incidents |
-| `GET` | `/api/v1/incidents/{id}/reports`, `/assessment`, `/memory` | `viewer`+ | Specialist reports, consolidated assessment, recalled memories |
+| `GET` | `/api/v1/incidents/{id}/reports`, `/assessment`, `/memory`, `/actions` | `viewer`+ | Specialist reports, consolidated assessment, recalled memories, actions |
 | `GET` | `/api/v1/incidents/{id}/correlation`, `/runbook`, `/change-impact`, `/postmortem` | `viewer`+ | Causal graph, 5-phase runbook, blast radius, blameless post-mortem |
 | `POST` | `/api/v1/incidents/{id}/confirm-resolution` | `engineer`, `admin` | Confirm resolution & promote to `iir-verified` bank |
-| `GET` / `POST` | `/api/v1/actions/{id}`, `/actions/{id}/evaluate` | `viewer`+ / `engineer`+ | Inspect or submit action to Supervisor |
+| `GET` / `POST` | `/api/v1/actions`, `/actions/{id}/evaluate` | `viewer`+ / `engineer`+ | List/inspect actions with `SNP-...` snapshots or evaluate via Supervisor |
 | `GET` / `POST` | `/api/v1/approvals`, `/approvals/{id}/decision` | `engineer`+ / `security_approver`+ | Approval queue & L2/L3 cryptographic approval decisions |
 | `POST` | `/api/v1/incidents/{id}/stop`, `/system/stop` | `engineer`+ / `admin` | Per-incident & global emergency stop killswitches |
+| `GET` | `/api/v1/analytics/summary` | `viewer`+ | SRE MTTR, incident distributions, agent telemetry & audit status |
 | `GET` | `/api/v1/audit`, `/audit/verify` | `security_approver`, `admin` | Query & verify SHA-256 audit hash chain integrity |
+| `POST` / `GET` | `/api/v1/advanced/predict`, `/replay/{id}`, `/simulate`, `/agent-behavior`, `/sla-risk/{id}` | `viewer`+ / `engineer`+ | Phase 7 predictive alerts, replay, non-prod chaos sim, drift & SLA risk |
+| `WS` | `/ws/incidents/{incident_id}` | Stream | Real-time incident lifecycle & recovery telemetry stream |
 
 ---
 

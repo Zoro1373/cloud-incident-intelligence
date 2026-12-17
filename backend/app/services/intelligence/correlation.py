@@ -114,11 +114,11 @@ class RootCauseCorrelator:
 
         if findings:
             for fnd in findings:
-                ev_refs = [str(ev.get("id", "")) for ev in (fnd.evidence or []) if isinstance(ev, dict) and "id" in ev]
-                # Classify role
-                if fnd.agent_id in ROOT_CAUSE_AGENTS or fnd.kind == "CONFIRMED_FACT":
-                    node_role = "ROOT_CAUSE"
-                    root_cause_nodes.append(
+                ev_refs = [str(ev.get("tool_call_id") or ev.get("id") or "") for ev in (fnd.evidence or []) if isinstance(ev, dict) and (ev.get("tool_call_id") or ev.get("id"))]
+                # Classify role: check propagation and surface symptom agents first so confirmed telemetry facts preserve causal tier
+                if fnd.agent_id in PROPAGATION_AGENTS:
+                    node_role = "PROPAGATION_HOP"
+                    propagation_nodes.append(
                         CausalNodeSchema(
                             node_id=fnd.id,
                             agent_id=fnd.agent_id,
@@ -129,9 +129,22 @@ class RootCauseCorrelator:
                             evidence_refs=ev_refs,
                         )
                     )
-                elif fnd.agent_id in PROPAGATION_AGENTS:
-                    node_role = "PROPAGATION_HOP"
-                    propagation_nodes.append(
+                elif fnd.agent_id in SURFACE_SYMPTOM_AGENTS:
+                    node_role = "SURFACE_SYMPTOM"
+                    symptom_nodes.append(
+                        CausalNodeSchema(
+                            node_id=fnd.id,
+                            agent_id=fnd.agent_id,
+                            service=incident.service,
+                            role=node_role,
+                            statement=fnd.statement,
+                            confidence=fnd.confidence,
+                            evidence_refs=ev_refs,
+                        )
+                    )
+                elif fnd.agent_id in ROOT_CAUSE_AGENTS or fnd.kind == "CONFIRMED_FACT":
+                    node_role = "ROOT_CAUSE"
+                    root_cause_nodes.append(
                         CausalNodeSchema(
                             node_id=fnd.id,
                             agent_id=fnd.agent_id,

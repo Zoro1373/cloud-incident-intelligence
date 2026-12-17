@@ -30,10 +30,12 @@ class IncidentOrchestrator:
         tool_gateway: Optional[ToolGateway] = None,
         memory_service: Optional[HindsightMemoryService] = None,
         llm: Optional[LLMAdapter] = None,
+        audit_service: Optional[AuditHashChainService] = None,
     ) -> None:
         self.tool_gateway = tool_gateway or ToolGateway()
         self.memory_service = memory_service or HindsightMemoryService()
         self.llm = llm or LLMAdapter()
+        self.audit_service = audit_service or AuditHashChainService()
         self.graph = OrchestratorGraph(
             tool_gateway=self.tool_gateway,
             memory_service=self.memory_service,
