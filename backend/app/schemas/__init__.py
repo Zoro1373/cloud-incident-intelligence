@@ -1,12 +1,15 @@
 """Schemas package exports."""
 
 from backend.app.schemas.action import (
+    ActionDetailResponse,
     ActionProposalSchema,
     ActionResponse,
     ActionStatus,
     RecoveryMechanismType,
+    RecoveryPointSummary,
     compute_canonical_parameters_hash,
 )
+from backend.app.schemas.analytics import AnalyticsSummaryResponse
 from backend.app.schemas.approval import (
     ApprovalDecision,
     ApprovalDecisionRequest,
@@ -61,10 +64,13 @@ from backend.app.schemas.report import (
 )
 
 __all__ = [
+    "ActionDetailResponse",
     "ActionProposalSchema",
     "ActionResponse",
     "ActionStatus",
+    "AnalyticsSummaryResponse",
     "RecoveryMechanismType",
+    "RecoveryPointSummary",
     "compute_canonical_parameters_hash",
     "ApprovalDecision",
     "ApprovalDecisionRequest",

@@ -13,6 +13,7 @@ from starlette.responses import Response
 from backend.app.core.config import settings
 from backend.app.core.logging import setup_logging
 from backend.app.api.v1.router import api_router
+from backend.app.api.websocket import ws_router
 
 # Initialize structured logging
 logger = setup_logging(settings.LOG_LEVEL)
@@ -51,8 +52,9 @@ def create_app() -> FastAPI:
         expose_headers=["X-Request-ID"],
     )
 
-    # Mount API v1 router
+    # Mount API v1 router and WebSocket streaming router
     app.include_router(api_router, prefix=settings.API_V1_STR)
+    app.include_router(ws_router)
 
     @app.get("/", tags=["root"])
     async def root() -> Dict[str, Any]:

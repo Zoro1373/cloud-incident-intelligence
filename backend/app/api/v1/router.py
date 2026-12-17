@@ -3,8 +3,10 @@
 from fastapi import APIRouter
 from backend.app.api.v1.endpoints import (
     actions,
+    analytics,
     approvals,
     audit,
+    auth,
     health,
     incidents,
     system,
@@ -12,6 +14,12 @@ from backend.app.api.v1.endpoints import (
 )
 
 api_router = APIRouter()
+
+# Mount auth endpoints under /auth
+api_router.include_router(auth.router)
+
+# Mount analytics endpoints under /analytics
+api_router.include_router(analytics.router)
 
 # Mount health endpoints under /health
 api_router.include_router(health.router, prefix="/health", tags=["health"])

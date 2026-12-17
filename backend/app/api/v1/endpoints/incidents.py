@@ -6,14 +6,17 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from backend.app.agents.orchestrator import IncidentOrchestrator
+from backend.app.api.websocket import incident_ws_manager
 from backend.app.core.security import AuthenticatedUser, UserRole, require_roles
 from backend.app.db.models.action import ActionModel
 from backend.app.db.models.incident import IncidentModel
 from backend.app.db.models.memory_sync import MemorySyncModel
 from backend.app.db.models.report import AgentReportModel, FindingModel
 from backend.app.db.session import get_db_session
+from backend.app.schemas.action import ActionDetailResponse
 from backend.app.schemas.incident import (
     ConfirmResolutionRequest,
     ConsolidatedAssessment,
@@ -170,6 +173,12 @@ async def create_incident(
 
     await db.commit()
     await db.refresh(incident)
+
+    await incident_ws_manager.broadcast_incident_event(
+        incident_id=incident_id,
+        event_type="INCIDENT_ASSESSED",
+        payload={"state": str(incident.state), "knowledge_class": str(incident.knowledge_class)},
+    )
 
     return IncidentResponse.model_validate(incident)
 
@@ -482,6 +491,12 @@ async def confirm_incident_resolution(
     await db.commit()
     await db.refresh(incident)
 
+    await incident_ws_manager.broadcast_incident_event(
+        incident_id=incident_id,
+        event_type="INCIDENT_RESOLUTION_CONFIRMED",
+        payload={"state": "CLOSED", "verification_status": "PASSED", "confirmed_by": current_user.username},
+    )
+
     return IncidentResponse.model_validate(incident)
 
 
@@ -543,12 +558,61 @@ async def stop_incident(
 
     await db.commit()
 
+    await incident_ws_manager.broadcast_incident_event(
+        incident_id=incident_id,
+        event_type="INCIDENT_EMERGENCY_STOP",
+        payload={"state": "HALTED", "actions_halted": len(actions), "reason": reason},
+    )
+
     return {
         "incident_id": incident_id,
         "state": "HALTED",
         "actions_halted": len(actions),
         "message": f"Emergency stop activated for incident '{incident_id}'. Remediation halted.",
     }
+
+
+@router.get(
+    "/{incident_id}/actions",
+    response_model=List[ActionDetailResponse],
+    summary="List remediation actions and recovery points for an incident",
+    dependencies=[
+        Depends(
+            require_roles(
+                UserRole.VIEWER,
+                UserRole.ENGINEER,
+                UserRole.SECURITY_APPROVER,
+                UserRole.ADMIN,
+            )
+        )
+    ],
+)
+async def get_incident_actions(
+    incident_id: str,
+    db: AsyncSession = Depends(get_db_session),
+    current_user: AuthenticatedUser = Depends(
+        require_roles(
+            UserRole.VIEWER,
+            UserRole.ENGINEER,
+            UserRole.SECURITY_APPROVER,
+            UserRole.ADMIN,
+        )
+    ),
+) -> List[ActionDetailResponse]:
+    """Retrieve all actions and captured recovery points linked to an incident."""
+    inc_stmt = select(IncidentModel.id).where(IncidentModel.id == incident_id)
+    inc_res = await db.execute(inc_stmt)
+    if not inc_res.scalar_one_or_none():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Incident '{incident_id}' not found")
+
+    stmt = (
+        select(ActionModel)
+        .options(selectinload(ActionModel.recovery_points))
+        .where(ActionModel.incident_id == incident_id)
+    )
+    res = await db.execute(stmt)
+    actions = res.scalars().all()
+    return [ActionDetailResponse.model_validate(a) for a in actions]
 
 
 @router.get(

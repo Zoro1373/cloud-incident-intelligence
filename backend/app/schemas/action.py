@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from datetime import datetime
 from enum import Enum
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, ConfigDict, Field
@@ -67,3 +68,25 @@ class ActionResponse(BaseModel):
     recovery_mechanism: RecoveryMechanismType
     status: ActionStatus
     parameters_hash: str
+
+
+class RecoveryPointSummary(BaseModel):
+    """Summary of a pre-action snapshot or state export protecting an action."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    action_id: str
+    resource_id: str
+    recovery_type: str
+    captured_at: Optional[datetime] = None
+    storage_location: str
+    checksum: str
+    verified_restorable: bool
+    restore_tested_at: Optional[datetime] = None
+
+
+class ActionDetailResponse(ActionResponse):
+    """Action details enriched with captured recovery points."""
+
+    recovery_points: List[RecoveryPointSummary] = Field(default_factory=list)

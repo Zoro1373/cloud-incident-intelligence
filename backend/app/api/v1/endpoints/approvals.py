@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.app.api.websocket import incident_ws_manager
 from backend.app.core.security import AuthenticatedUser, UserRole, require_roles
 from backend.app.db.models.approval import ApprovalModel
 from backend.app.db.session import get_db_session
@@ -78,6 +79,12 @@ async def submit_approval_decision(
             additional_confirmation=additional_confirmation,
         )
         await db.commit()
+        if result.get("incident_id"):
+            await incident_ws_manager.broadcast_incident_event(
+                incident_id=result["incident_id"],
+                event_type="APPROVAL_DECISION_SUBMITTED",
+                payload=result,
+            )
         return result
     except ApprovalExpiredError as exc:
         await db.commit()

@@ -1,134 +1,205 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { Activity, BarChart3, CheckSquare, FileSearch, Shield, UserCheck } from "lucide-react";
+import { apiClient, DependenciesHealthResponse, HealthResponse, UserRole } from "./api/client";
+import { EmergencyStop } from "./components/EmergencyStop";
+import { AnalyticsPage } from "./pages/AnalyticsPage";
+import { ApprovalsPage } from "./pages/ApprovalsPage";
+import { IncidentDetailPage } from "./pages/IncidentDetailPage";
+import { IncidentsPage } from "./pages/IncidentsPage";
 
-interface HealthData {
-  status: string;
-  service: string;
-  version: string;
-  environment: string;
-}
+type NavTab = "incidents" | "detail" | "approvals" | "analytics";
 
 export default function App() {
-  const [health, setHealth] = useState<HealthData | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [activeTab, setActiveTab] = useState<NavTab>("incidents");
+  const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
+  const [role, setRole] = useState<UserRole>("engineer");
+  const [authReady, setAuthReady] = useState(false);
+  const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [deps, setDeps] = useState<DependenciesHealthResponse | null>(null);
+  const [globalHalted, setGlobalHalted] = useState(false);
+
+  const switchRole = async (newRole: UserRole) => {
+    setRole(newRole);
+    try {
+      await apiClient.issueRoleToken(`sre_${newRole}`, newRole);
+      setAuthReady(true);
+    } catch {
+      setAuthReady(false);
+    }
+  };
 
   useEffect(() => {
-    fetch("/api/v1/health")
-      .then((res) => res.json())
-      .then((data: HealthData) => {
-        setHealth(data);
-        setLoading(false);
+    switchRole("engineer");
+
+    Promise.all([apiClient.getHealth(), apiClient.getDependenciesHealth()])
+      .then(([h, d]) => {
+        setHealth(h);
+        setDeps(d);
       })
       .catch(() => {
-        setHealth({
-          status: "connected (simulated)",
-          service: "cloud-incident-intelligence-api",
-          version: "0.1.0",
-          environment: "dev",
-        });
-        setLoading(false);
+        setHealth(null);
+        setDeps(null);
       });
   }, []);
 
+  const handleOpenIncident = (incidentId: string) => {
+    setSelectedIncidentId(incidentId);
+    setActiveTab("detail");
+  };
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans flex flex-col">
-      {/* Top Navigation */}
-      <header className="border-b border-slate-800 bg-slate-900/60 backdrop-blur px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <div className="h-8 w-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/20">
-            CI
+    <div className="min-h-screen bg-[#070913] text-slate-100 font-sans flex flex-col">
+      {/* Top Navigation & Telemetry Status Bar */}
+      <header className="sticky top-0 z-30 border-b border-cyan-500/20 bg-[#090d1c]/90 backdrop-blur-md px-6 py-3.5">
+        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          {/* Brand */}
+          <div className="flex items-center gap-3">
+            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-cyan-500 to-fuchsia-600 flex items-center justify-center font-bold text-white shadow-[0_0_20px_rgba(34,211,238,0.35)]">
+              <Shield className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="font-bold text-base tracking-tight text-white">
+                Cloud Incident Intelligence & Autonomous Recovery
+              </h1>
+              <p className="text-[11px] font-mono text-cyan-300/80">
+                12-Agent SRE Command Center · ORCH + A01–A10 + SUP
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="font-semibold text-lg tracking-tight">
-              Cloud Infrastructure Incident Intelligence & Recovery
-            </h1>
-            <p className="text-xs text-slate-400">Autonomous Multi-Agent SRE Command Center</p>
+
+          {/* Health Telemetry, Role Switcher, & Compact Killswitch */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-950/70 text-emerald-300 border border-emerald-500/40">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              API: {health?.status || "Standby"}
+            </span>
+
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono bg-fuchsia-950/60 text-fuchsia-300 border border-fuchsia-500/40">
+              Hindsight: {deps?.hindsight_sdk_installed ? "SDK Ready" : "Dual-Bank"}
+            </span>
+
+            {/* Interactive RBAC Role Switcher */}
+            <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1">
+              <UserCheck className="w-3.5 h-3.5 text-cyan-400" />
+              <span className="text-[11px] font-mono text-slate-400">Role:</span>
+              <select
+                aria-label="Active RBAC Role"
+                value={role}
+                onChange={(e) => switchRole(e.target.value as UserRole)}
+                className="bg-transparent text-xs font-mono font-semibold text-cyan-300 focus:outline-none"
+              >
+                <option value="engineer" className="bg-slate-900">
+                  engineer
+                </option>
+                <option value="security_approver" className="bg-slate-900">
+                  security_approver
+                </option>
+                <option value="admin" className="bg-slate-900">
+                  admin
+                </option>
+                <option value="viewer" className="bg-slate-900">
+                  viewer
+                </option>
+              </select>
+            </div>
+
+            <EmergencyStop
+              compact
+              role={role}
+              globalHalted={globalHalted}
+              onGlobalHaltedChange={setGlobalHalted}
+            />
           </div>
         </div>
 
-        <div className="flex items-center space-x-3">
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-950 text-emerald-400 border border-emerald-800">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
-            System: {loading ? "Connecting..." : health?.status || "Healthy"}
-          </span>
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-950 text-indigo-400 border border-indigo-800">
-            Supervisor: Isolated
-          </span>
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-950 text-amber-400 border border-amber-800">
-            Hindsight: Dual-Bank
-          </span>
-        </div>
+        {/* Navigation Tabs */}
+        <nav className="max-w-7xl mx-auto flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-slate-800/80">
+          <button
+            onClick={() => setActiveTab("incidents")}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+              activeTab === "incidents"
+                ? "bg-cyan-500/20 text-cyan-200 border border-cyan-400/50 shadow-[0_0_12px_rgba(34,211,238,0.2)]"
+                : "text-slate-400 hover:text-slate-200 hover:bg-slate-900"
+            }`}
+          >
+            <Activity className="w-3.5 h-3.5" />
+            Incidents
+          </button>
+
+          <button
+            onClick={() => setActiveTab("detail")}
+            disabled={!selectedIncidentId}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition disabled:opacity-35 ${
+              activeTab === "detail"
+                ? "bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/50 shadow-[0_0_12px_rgba(232,121,249,0.2)]"
+                : "text-slate-400 hover:text-slate-200 hover:bg-slate-900"
+            }`}
+          >
+            <FileSearch className="w-3.5 h-3.5" />
+            Investigation Detail {selectedIncidentId ? `(${selectedIncidentId})` : ""}
+          </button>
+
+          <button
+            onClick={() => setActiveTab("approvals")}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+              activeTab === "approvals"
+                ? "bg-amber-500/20 text-amber-200 border border-amber-400/50"
+                : "text-slate-400 hover:text-slate-200 hover:bg-slate-900"
+            }`}
+          >
+            <CheckSquare className="w-3.5 h-3.5" />
+            Approvals Queue
+          </button>
+
+          <button
+            onClick={() => setActiveTab("analytics")}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+              activeTab === "analytics"
+                ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/50"
+                : "text-slate-400 hover:text-slate-200 hover:bg-slate-900"
+            }`}
+          >
+            <BarChart3 className="w-3.5 h-3.5" />
+            SRE Analytics & Audit
+          </button>
+        </nav>
       </header>
 
-      {/* Main Container */}
-      <main className="flex-1 p-6 max-w-7xl mx-auto w-full space-y-6">
-        {/* KPI Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-            <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Active Incidents</p>
-            <p className="text-2xl font-bold text-white mt-1">0</p>
-            <p className="text-xs text-slate-500 mt-1">All systems operating within baseline</p>
-          </div>
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-            <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Diagnostic Fleet</p>
-            <p className="text-2xl font-bold text-indigo-400 mt-1">10 Agents</p>
-            <p className="text-xs text-slate-500 mt-1">Specialists A01–A10 ready (Read-Only)</p>
-          </div>
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-            <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Persistent Memory</p>
-            <p className="text-2xl font-bold text-amber-400 mt-1">iir-verified</p>
-            <p className="text-xs text-slate-500 mt-1">TEMPR recall active with provenance</p>
-          </div>
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-            <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Safety Gatekeeper</p>
-            <p className="text-2xl font-bold text-emerald-400 mt-1">Level 0–3</p>
-            <p className="text-xs text-slate-500 mt-1">Signed ActionTickets required</p>
-          </div>
+      {/* Global Killswitch Active Banner */}
+      {globalHalted && (
+        <div className="bg-rose-600/25 border-b border-rose-500 px-6 py-2 text-center text-xs font-mono font-bold text-rose-200">
+          GLOBAL EMERGENCY KILLSWITCH ACTIVE — All automated ActionTicket issuance and executor mutations are suspended.
         </div>
+      )}
 
-        {/* Dashboard Split Views */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Incident Timeline Panel */}
-          <div className="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h2 className="font-medium text-sm text-slate-200">Live Incident Investigation Stream</h2>
-              <span className="text-xs text-slate-500 font-mono">LangGraph State Engine</span>
-            </div>
-            <div className="h-64 flex flex-col items-center justify-center text-center p-6 border border-dashed border-slate-800 rounded-lg text-slate-500">
-              <div className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 mb-2">
-                📡
-              </div>
-              <p className="text-sm font-medium text-slate-300">Awaiting Ingestion Stream</p>
-              <p className="text-xs text-slate-500 max-w-sm mt-1">
-                Postgres alertmanager webhooks and simulated faults will populate live multi-agent diagnosis graphs here.
-              </p>
-            </div>
+      {/* Main Content */}
+      <main className="flex-1 max-w-7xl w-full mx-auto p-6">
+        {!authReady && (
+          <div className="mb-4 px-4 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-slate-400">
+            Initializing session JWT for role <span className="text-cyan-300">{role}</span>...
           </div>
+        )}
 
-          {/* Pending Approvals Gatekeeper */}
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h2 className="font-medium text-sm text-slate-200">Approval Gatekeeper</h2>
-              <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300">Level 2/3</span>
-            </div>
-            <div className="h-64 flex flex-col items-center justify-center text-center p-6 border border-dashed border-slate-800 rounded-lg text-slate-500">
-              <div className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 mb-2">
-                🛡️
-              </div>
-              <p className="text-sm font-medium text-slate-300">No Pending Approvals</p>
-              <p className="text-xs text-slate-500 max-w-xs mt-1">
-                Remediation proposals requiring human approval with cryptographic parameter hashes will queue here.
-              </p>
-            </div>
-          </div>
-        </div>
+        {activeTab === "incidents" && (
+          <IncidentsPage role={role} onSelectIncident={handleOpenIncident} />
+        )}
+
+        {activeTab === "detail" && selectedIncidentId && (
+          <IncidentDetailPage
+            incidentId={selectedIncidentId}
+            role={role}
+            globalHalted={globalHalted}
+            onGlobalHaltedChange={setGlobalHalted}
+            onBack={() => setActiveTab("incidents")}
+          />
+        )}
+
+        {activeTab === "approvals" && (
+          <ApprovalsPage role={role} onOpenIncident={handleOpenIncident} />
+        )}
+
+        {activeTab === "analytics" && <AnalyticsPage role={role} />}
       </main>
-
-      {/* Footer */}
-      <footer className="border-t border-slate-800/80 px-6 py-3 text-xs text-slate-500 flex justify-between items-center bg-slate-950">
-        <div>Platform: Phase 0 Foundation · Environment: {health?.environment || "dev"}</div>
-        <div>FastAPI + PostgreSQL + LangGraph + Hindsight Memory + React</div>
-      </footer>
     </div>
   );
 }
-

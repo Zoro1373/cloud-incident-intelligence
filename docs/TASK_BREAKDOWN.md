@@ -27,11 +27,11 @@ P0 = phase-1 must. Each task's **Definition of Done (DoD)** also requires: tests
 | T-021 | Recovery verification engine [COMPLETED - Phase 4] | 11 | T-019 | P0 | `RESOLVED` impossible without pass |
 | T-022 | Emergency stop (per-incident/global) [COMPLETED - Phase 4] | 6 | T-017,T-019 | P0 | Halts running simulated action |
 | T-023 | Post-mortem generator [COMPLETED - Phase 5] | 10 | T-021 | P1 | Draft with timeline & status |
-| T-024 | Frontend: incidents, timeline, memory panel, approvals | 6 | T-018 | P0 | Demo flows work |
+| T-024 | Frontend: incidents, timeline, memory panel, approvals [COMPLETED - Phase 6] | 6 | T-018 | P0 | Demo flows work |
 | T-025 | Security test suite (8 cases) | 7,8 | T-017..T-022 | P0 | All pass in CI |
 | T-026 | Demo scripts + data seed | — | T-014,T-021,T-024 | P0 | Six demos reproducible |
 | T-027 | Snapshots for disk/DB (cloud-specific) | 9 | T-020 | P1 | Provider chosen first (TBD) |
-| T-028 | Analytics views + Grafana dashboard | 17 | T-021 | P1 | Dashboards load |
+| T-028 | Analytics views + Grafana dashboard [COMPLETED - Phase 6] | 17 | T-021 | P1 | Dashboards load |
 | T-029 | Runbook generation, predictive, change impact, replay, agent monitoring | 12–16 | T-026 | P2 | Per [FEATURES.md](FEATURES.md) |
 
 Critical path: T-002 → T-007 → T-009/T-010 → T-013 → T-014 → T-017 → T-019 → T-020/T-021 → T-026.
