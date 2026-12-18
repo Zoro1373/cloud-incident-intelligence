@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { CheckSquare, RefreshCw } from "lucide-react";
+import { CheckCircle2, CheckSquare, RefreshCw } from "lucide-react";
 import { ActionDetail, apiClient, ApprovalItem, UserRole } from "../api/client";
-import { ApprovalModal } from "../components/ApprovalModal";
+import { ApprovalDecisionResult, ApprovalModal } from "../components/ApprovalModal";
 
 interface ApprovalsPageProps {
   role: UserRole;
@@ -14,6 +14,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ role, onOpenIncide
   const [filter, setFilter] = useState<"pending" | "all">("pending");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [lastDecision, setLastDecision] = useState<ApprovalDecisionResult | null>(null);
 
   const loadQueue = async () => {
     if (role === "viewer") {
@@ -41,6 +42,13 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ role, onOpenIncide
   useEffect(() => {
     loadQueue();
   }, [filter, role]);
+
+  const handleDecisionComplete = async (result?: ApprovalDecisionResult) => {
+    if (result) {
+      setLastDecision(result);
+    }
+    await loadQueue();
+  };
 
   return (
     <div className="space-y-6">
@@ -87,6 +95,48 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ role, onOpenIncide
         </div>
       )}
 
+      {lastDecision && (
+        <div
+          className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+            lastDecision.decision === "APPROVED"
+              ? "bg-emerald-950/35 border-emerald-500/50 text-emerald-200"
+              : "bg-rose-950/35 border-rose-500/50 text-rose-200"
+          }`}
+        >
+          <div className="flex items-start gap-2.5 text-xs font-mono">
+            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-400" />
+            <div>
+              <p className="font-bold">
+                Approval {lastDecision.approval_id} {lastDecision.decision} · Action {lastDecision.action_id} {"->"}{" "}
+                {lastDecision.action_status}
+              </p>
+              <p className="text-[11px] opacity-90 mt-0.5">
+                {lastDecision.recovery_point_id
+                  ? `Snapshot ${lastDecision.recovery_point_id} captured · `
+                  : ""}
+                Incident {lastDecision.incident_id} {"->"} {lastDecision.incident_state}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {lastDecision.incident_id && (
+              <button
+                onClick={() => onOpenIncident(lastDecision.incident_id!)}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600/25 text-cyan-200 border border-cyan-500/50 hover:bg-cyan-600/40"
+              >
+                Inspect {lastDecision.incident_id}
+              </button>
+            )}
+            <button
+              onClick={() => setFilter("all")}
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700 hover:border-emerald-500/50"
+            >
+              Show All Decisions
+            </button>
+          </div>
+        </div>
+      )}
+
       {approvals.length === 0 && !loading && role !== "viewer" ? (
         <div className="bg-[#0d1224] border border-dashed border-slate-800 rounded-xl p-10 text-center text-sm text-slate-500">
           Approval queue is clear.
@@ -109,7 +159,7 @@ export const ApprovalsPage: React.FC<ApprovalsPageProps> = ({ role, onOpenIncide
                   approval={ap}
                   action={action}
                   role={role}
-                  onDecisionComplete={loadQueue}
+                  onDecisionComplete={handleDecisionComplete}
                 />
               </div>
             );

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ArrowLeft, Camera, RefreshCw, Shield, Terminal } from "lucide-react";
+import { ArrowLeft, Camera, CheckCircle2, RefreshCw, Shield, Terminal } from "lucide-react";
 import {
   ActionDetail,
   AgentReport,
@@ -15,7 +15,7 @@ import {
   RootCauseCorrelationResult,
   UserRole,
 } from "../api/client";
-import { ApprovalModal } from "../components/ApprovalModal";
+import { ApprovalDecisionResult, ApprovalModal } from "../components/ApprovalModal";
 import { EmergencyStop } from "../components/EmergencyStop";
 import { IncidentTimeline } from "../components/IncidentTimeline";
 import { MemoryProvenance } from "../components/MemoryProvenance";
@@ -50,6 +50,7 @@ export const IncidentDetailPage: React.FC<IncidentDetailPageProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [wsConnected, setWsConnected] = useState(false);
   const [liveEventsCount, setLiveEventsCount] = useState(0);
+  const [approvalBanner, setApprovalBanner] = useState<ApprovalDecisionResult | null>(null);
 
   const fetchAllDetails = async () => {
     setLoading(true);
@@ -281,6 +282,24 @@ export const IncidentDetailPage: React.FC<IncidentDetailPageProps> = ({
       </div>
 
       {/* Pending / Historical Approval Gates */}
+      {approvalBanner && (
+        <div
+          className={`p-4 rounded-xl border text-xs font-mono flex items-center gap-2.5 ${
+            approvalBanner.decision === "APPROVED"
+              ? "bg-emerald-950/35 border-emerald-500/50 text-emerald-200"
+              : "bg-rose-950/35 border-rose-500/50 text-rose-200"
+          }`}
+        >
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+          <span>
+            Approval {approvalBanner.approval_id} <strong>{approvalBanner.decision}</strong> · Action{" "}
+            {approvalBanner.action_id} {"->"} <strong>{approvalBanner.action_status}</strong>
+            {approvalBanner.recovery_point_id ? ` · Snapshot ${approvalBanner.recovery_point_id} captured` : ""} ·
+            Incident {"->"} <strong>{approvalBanner.incident_state}</strong>
+          </span>
+        </div>
+      )}
+
       {approvals.length > 0 && (
         <div className="space-y-3">
           {approvals.map((ap) => (
@@ -289,7 +308,10 @@ export const IncidentDetailPage: React.FC<IncidentDetailPageProps> = ({
               approval={ap}
               action={actionsById.get(ap.action_id)}
               role={role}
-              onDecisionComplete={fetchAllDetails}
+              onDecisionComplete={(res) => {
+                if (res) setApprovalBanner(res);
+                fetchAllDetails();
+              }}
             />
           ))}
         </div>

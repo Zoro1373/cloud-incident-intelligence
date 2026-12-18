@@ -215,6 +215,11 @@ class SupervisorService:
 
         now = datetime.now(timezone.utc)
 
+        if approval.decision in ("APPROVED", "REJECTED", "EXPIRED"):
+            raise SupervisorServiceError(
+                f"Approval '{approval_id}' was already finalized with decision '{approval.decision}'"
+            )
+
         # 2. Expiration Check
         # Ensure approval.expires_at is timezone-aware
         exp = approval.expires_at
@@ -299,6 +304,7 @@ class SupervisorService:
 
             return {
                 "approval_id": approval_id,
+                "incident_id": action.incident_id,
                 "decision": "REJECTED",
                 "action_id": action.id,
                 "action_status": "DENIED",
@@ -357,6 +363,7 @@ class SupervisorService:
 
         return {
             "approval_id": approval_id,
+            "incident_id": action.incident_id,
             "decision": "APPROVED",
             "action_id": action.id,
             "action_status": action.status,

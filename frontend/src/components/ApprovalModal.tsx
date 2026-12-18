@@ -1,12 +1,23 @@
 import React, { useState } from "react";
-import { Check, Lock, ShieldAlert, X } from "lucide-react";
+import { Check, CheckCircle2, Lock, ShieldAlert, X } from "lucide-react";
 import { ActionDetail, apiClient, ApprovalItem, UserRole } from "../api/client";
+
+export interface ApprovalDecisionResult {
+  approval_id?: string;
+  incident_id?: string;
+  decision?: string;
+  action_id?: string;
+  action_status?: string;
+  incident_state?: string;
+  recovery_point_id?: string | null;
+  [key: string]: unknown;
+}
 
 interface ApprovalModalProps {
   approval: ApprovalItem;
   action?: ActionDetail;
   role: UserRole;
-  onDecisionComplete: () => void;
+  onDecisionComplete: (result?: ApprovalDecisionResult) => void;
   onClose?: () => void;
 }
 
@@ -36,23 +47,45 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
     setError(null);
     setResultMsg(null);
     try {
-      const resp = await apiClient.submitApprovalDecision(approval.id, {
+      const resp = (await apiClient.submitApprovalDecision(approval.id, {
         decision,
         comment,
         parameters_hash: approval.parameters_hash,
         confirm_resource_name: isL3 && decision === "APPROVED" ? confirmResource : undefined,
-      });
-      setResultMsg(`Decision '${decision}' processed: ${JSON.stringify(resp)}`);
-      onDecisionComplete();
+      })) as ApprovalDecisionResult;
+      const snapLabel = resp.recovery_point_id ? ` · Snapshot ${resp.recovery_point_id}` : "";
+      setResultMsg(
+        `Decision '${decision}' processed: Action ${resp.action_id || approval.action_id} -> ${
+          resp.action_status || "UPDATED"
+        }${snapLabel} · Incident -> ${resp.incident_state || "UPDATED"}`
+      );
+      onDecisionComplete(resp);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to submit decision");
+      onDecisionComplete();
     } finally {
       setSubmitting(false);
     }
   };
 
+  const decisionLabel = approval.decision || "PENDING";
+  const decisionBadgeClass =
+    decisionLabel === "APPROVED"
+      ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/50"
+      : decisionLabel === "REJECTED" || decisionLabel === "EXPIRED"
+      ? "bg-rose-500/20 text-rose-300 border-rose-500/50"
+      : "bg-slate-800 text-cyan-300 border-slate-700";
+
   return (
-    <div className="bg-[#0d1224] border border-amber-500/40 rounded-xl p-5 space-y-4 shadow-[0_0_24px_rgba(245,158,11,0.12)]">
+    <div
+      className={`bg-[#0d1224] border rounded-xl p-5 space-y-4 ${
+        decisionLabel === "APPROVED"
+          ? "border-emerald-500/50 shadow-[0_0_24px_rgba(16,185,129,0.14)]"
+          : decisionLabel === "REJECTED" || decisionLabel === "EXPIRED"
+          ? "border-rose-500/40"
+          : "border-amber-500/40 shadow-[0_0_24px_rgba(245,158,11,0.12)]"
+      }`}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300">
@@ -70,8 +103,8 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
               >
                 RISK LEVEL {riskLevel}
               </span>
-              <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-800 text-cyan-300 border border-slate-700">
-                {approval.decision || "PENDING"}
+              <span className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold border ${decisionBadgeClass}`}>
+                {decisionLabel}
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
@@ -134,6 +167,35 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
         </div>
       )}
 
+      {resultMsg && (
+        <div className="bg-emerald-950/35 border border-emerald-500/45 rounded-lg p-3 text-xs font-mono text-emerald-300 flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+          <span className="break-all">{resultMsg}</span>
+        </div>
+      )}
+
+      {decisionLabel !== "PENDING" && !resultMsg && (
+        <div
+          className={`rounded-lg p-3 text-xs font-mono flex flex-wrap items-center justify-between gap-2 border ${
+            decisionLabel === "APPROVED"
+              ? "bg-emerald-950/25 border-emerald-500/40 text-emerald-300"
+              : "bg-rose-950/25 border-rose-500/40 text-rose-300"
+          }`}
+        >
+          <span>
+            Status: <strong>{decisionLabel}</strong>
+            {approval.approver_user ? ` by ${approval.approver_user}` : ""}
+            {action ? ` · Action: ${action.status}` : ""}
+            {action?.recovery_points?.[0]?.id ? ` · Snapshot: ${action.recovery_points[0].id}` : ""}
+          </span>
+          {approval.decided_at && (
+            <span className="text-[11px] text-slate-400">
+              {new Date(approval.decided_at).toLocaleString()}
+            </span>
+          )}
+        </div>
+      )}
+
       {(!approval.decision || approval.decision === "PENDING") && (
         <div className="space-y-3">
           <input
@@ -151,7 +213,6 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
           )}
 
           {error && <p className="text-xs text-rose-400 font-mono">{error}</p>}
-          {resultMsg && <p className="text-xs text-emerald-400 font-mono break-all">{resultMsg}</p>}
 
           <div className="flex items-center justify-end gap-2">
             <button
